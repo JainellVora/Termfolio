@@ -1,0 +1,512 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #f8f8fb;
+    color: #18181b;
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    min-height: 100dvh;
+  }
+
+  html.dark {
+    background-color: #131520;
+    color: #f4f4f5;
+    color-scheme: dark;
+  }
+
+  /* CM-2 Ultramarine Blue Theme (rich vibrant ultramarine cobalt palette) */
+  html.theme-ultramarine {
+    background-color: #0e205e;
+    color: #eef3ff;
+    color-scheme: dark;
+  }
+
+  /* CM-3 Baby Pink Theme */
+  html.theme-baby-pink {
+    background-color: #ffc6da;
+    color: #361020;
+    color-scheme: light;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* Crisp dotted/slashed zero utility for BrandMark and numeric displays */
+.slashed-zero {
+  font-variant-numeric: slashed-zero tabular-nums;
+  font-feature-settings: "zero" 1, "tnum" 1;
+}
+
+/* Unified Atmospheric Workspace Canvas (echoing Login Hero depth across all 4 themes) */
+.workspace-canvas {
+  background-color: #f8f8fb;
+  background-image:
+    radial-gradient(920px 460px at 85% -12%, rgba(91, 91, 240, 0.09), transparent 68%),
+    radial-gradient(780px 440px at 8% 100%, rgba(255, 255, 255, 0.7), transparent 65%);
+}
+
+html.dark .workspace-canvas {
+  background-color: #131520;
+  background-image:
+    radial-gradient(980px 520px at 82% -10%, rgba(72, 114, 255, 0.22), transparent 68%),
+    radial-gradient(820px 460px at 10% 100%, rgba(255, 255, 255, 0.08), transparent 65%);
+}
+
+html.theme-ultramarine .workspace-canvas {
+  background-color: #0e205e;
+  background-image:
+    radial-gradient(980px 520px at 85% -10%, rgba(84, 134, 255, 0.36), transparent 70%),
+    radial-gradient(780px 460px at 10% 100%, rgba(52, 98, 245, 0.28), transparent 65%);
+}
+
+html.theme-baby-pink .workspace-canvas {
+  background-color: #ffc6da;
+  background-image:
+    radial-gradient(920px 480px at 85% -10%, rgba(255, 255, 255, 0.44), transparent 68%),
+    radial-gradient(760px 440px at 10% 100%, rgba(255, 240, 246, 0.36), transparent 65%);
+}
+
+/* Unified Frosted Glass Surface matching Login Profile Cards */
+.os-glass-card {
+  background-color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: rgba(24, 24, 27, 0.08);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+}
+
+html.dark .os-glass-card {
+  background-color: rgba(27, 29, 42, 0.82);
+  border-color: rgba(255, 255, 255, 0.13);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
+}
+
+html.theme-ultramarine .os-glass-card {
+  background-color: rgba(21, 46, 130, 0.82);
+  border-color: rgba(146, 184, 255, 0.26);
+  box-shadow: 0 12px 34px rgba(4, 10, 36, 0.34);
+}
+
+html.theme-baby-pink .os-glass-card {
+  background-color: rgba(255, 236, 243, 0.9);
+  border-color: rgba(157, 23, 77, 0.16);
+  box-shadow: 0 8px 28px rgba(157, 23, 77, 0.07);
+}
+
+/* Unified Top Bar Frosted Glass */
+.os-glass-bar {
+  background-color: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+html.dark .os-glass-bar {
+  background-color: rgba(20, 22, 33, 0.85);
+}
+
+html.theme-ultramarine .os-glass-bar {
+  background-color: rgba(15, 34, 98, 0.86);
+}
+
+html.theme-baby-pink .os-glass-bar {
+  background-color: rgba(255, 212, 228, 0.9);
+}
+
+/* ==========================================================================
+   ULTRAMARINE BLUE THEME OVERRIDES (CM-2)
+   Runs atop .dark so typography contrast stays crisp everywhere
+   ========================================================================== */
+html.theme-ultramarine .dark\:bg-\[\#0B0B0F\] {
+  background-color: #07123a;
+  background-image:
+    radial-gradient(900px 460px at 85% -10%, rgba(47, 102, 255, 0.24), transparent 70%),
+    radial-gradient(700px 420px at 10% 100%, rgba(28, 72, 224, 0.2), transparent 65%);
+}
+
+html.theme-ultramarine .dark\:bg-\[\#111116\],
+html.theme-ultramarine .dark\:bg-\[\#101016\],
+html.theme-ultramarine .dark\:bg-\[\#121217\],
+html.theme-ultramarine .dark\:bg-\[\#121218\] {
+  background-color: #0a194d;
+}
+
+html.theme-ultramarine .dark\:bg-\[\#111116\]\/95 {
+  background-color: rgba(9, 22, 68, 0.94);
+}
+
+html.theme-ultramarine .dark\:bg-\[\#101015\]\/60 {
+  background-color: rgba(10, 25, 77, 0.72);
+}
+
+html.theme-ultramarine .dark\:bg-\[\#15151B\],
+html.theme-ultramarine .dark\:bg-\[\#15151C\] {
+  background-color: #0e2163;
+}
+
+html.theme-ultramarine .dark\:bg-\[\#17171E\],
+html.theme-ultramarine .dark\:bg-\[\#17171F\],
+html.theme-ultramarine .dark\:bg-\[\#17171D\]\/95 {
+  background-color: #112774;
+}
+
+html.theme-ultramarine .dark\:bg-\[\#18181F\],
+html.theme-ultramarine .dark\:bg-\[\#1A1A22\],
+html.theme-ultramarine .dark\:bg-\[\#1A1A22\]\/60,
+html.theme-ultramarine .dark\:bg-\[\#1B1B23\],
+html.theme-ultramarine .dark\:bg-\[\#1B1B24\],
+html.theme-ultramarine .dark\:bg-\[\#1C1C23\],
+html.theme-ultramarine .dark\:bg-\[\#1C1C24\],
+html.theme-ultramarine .dark\:bg-\[\#1E1E26\] {
+  background-color: #15308c;
+}
+
+html.theme-ultramarine .dark\:bg-\[\#202028\],
+html.theme-ultramarine .dark\:bg-\[\#22222B\],
+html.theme-ultramarine .dark\:bg-\[\#23232D\],
+html.theme-ultramarine .dark\:bg-\[\#24242F\],
+html.theme-ultramarine .dark\:bg-\[\#252530\],
+html.theme-ultramarine .dark\:bg-\[\#262630\],
+html.theme-ultramarine .dark\:bg-\[\#272730\] {
+  background-color: #1b3ba6;
+}
+
+html.theme-ultramarine .dark\:bg-\[\#2C2C38\],
+html.theme-ultramarine .dark\:bg-\[\#2E2E3A\],
+html.theme-ultramarine .dark\:bg-\[\#30303E\] {
+  background-color: #2449c7;
+}
+
+html.theme-ultramarine .dark\:hover\:bg-\[\#1A1A22\]:hover,
+html.theme-ultramarine .dark\:hover\:bg-\[\#1A1A22\]\/60:hover,
+html.theme-ultramarine .dark\:hover\:bg-\[\#1C1C23\]:hover,
+html.theme-ultramarine .dark\:hover\:bg-\[\#202028\]:hover,
+html.theme-ultramarine .dark\:hover\:bg-\[\#22222B\]:hover {
+  background-color: #1a399e;
+}
+
+html.theme-ultramarine .dark\:hover\:bg-\[\#262630\]:hover,
+html.theme-ultramarine .dark\:hover\:bg-\[\#2E2E3A\]:hover,
+html.theme-ultramarine .dark\:hover\:bg-\[\#30303E\]:hover {
+  background-color: #2449c7;
+}
+
+html.theme-ultramarine .dark\:bg-\[\#F4F4F5\] {
+  background-color: #3b6eff;
+  color: #ffffff;
+}
+
+html.theme-ultramarine .dark\:bg-\[\#F4F4F5\].dark\:text-\[\#18181B\] {
+  color: #ffffff;
+}
+
+html.theme-ultramarine .dark\:hover\:bg-white:hover {
+  background-color: #5280ff;
+}
+
+html.theme-ultramarine .dark\:border-white\/\[0\.06\],
+html.theme-ultramarine .dark\:border-white\/\[0\.07\],
+html.theme-ultramarine .dark\:border-white\/\[0\.08\],
+html.theme-ultramarine .dark\:border-white\/\[0\.1\],
+html.theme-ultramarine .dark\:border-white\/\[0\.12\],
+html.theme-ultramarine .dark\:border-white\/\[0\.14\] {
+  border-color: rgba(132, 172, 255, 0.22);
+}
+
+html.theme-ultramarine .dark\:divide-white\/\[0\.06\] > :not(:last-child),
+html.theme-ultramarine .dark\:divide-white\/\[0\.07\] > :not(:last-child),
+html.theme-ultramarine .dark\:divide-white\/\[0\.08\] > :not(:last-child) {
+  border-color: rgba(132, 172, 255, 0.18);
+}
+
+html.theme-ultramarine .dark\:text-\[\#A1A1AA\] {
+  color: #a9c2ff;
+}
+
+html.theme-ultramarine .dark\:text-\[\#71717A\] {
+  color: #84a4f5;
+}
+
+/* ==========================================================================
+   BABY PINK THEME OVERRIDES (CM-3 — #FFB7CE)
+   ========================================================================== */
+html.theme-baby-pink .bg-\[\#F7F7F9\],
+html.theme-baby-pink .bg-\[\#F7F7FA\] {
+  background-color: #ffb7ce;
+  background-image: none;
+}
+
+html.theme-baby-pink .bg-white {
+  background-color: #ffe4ed;
+}
+
+html.theme-baby-pink .bg-white\/95 {
+  background-color: rgba(255, 198, 217, 0.95);
+}
+
+html.theme-baby-pink .bg-\[\#FAFAFC\],
+html.theme-baby-pink .bg-\[\#FAFAFC\]\/60,
+html.theme-baby-pink .bg-\[\#FAFAFC\]\/70 {
+  background-color: #ffd3e2;
+}
+
+html.theme-baby-pink .bg-\[\#F4F4F6\],
+html.theme-baby-pink .bg-\[\#F4F4F7\],
+html.theme-baby-pink .bg-\[\#EFEFF3\] {
+  background-color: #ffc2d6;
+}
+
+html.theme-baby-pink .bg-\[\#EAEAEF\],
+html.theme-baby-pink .bg-\[\#E7E7EC\] {
+  background-color: #ffa6c3;
+}
+
+html.theme-baby-pink .hover\:bg-\[\#FAFAFC\]:hover,
+html.theme-baby-pink .hover\:bg-\[\#FAFAFC\]\/70:hover,
+html.theme-baby-pink .hover\:bg-\[\#F7F7F9\]:hover {
+  background-color: #ffd3e2;
+}
+
+html.theme-baby-pink .hover\:bg-\[\#F4F4F6\]:hover,
+html.theme-baby-pink .hover\:bg-\[\#EAEAEF\]:hover,
+html.theme-baby-pink .hover\:bg-\[\#E7E7EC\]:hover {
+  background-color: #ffa6c3;
+}
+
+html.theme-baby-pink .bg-\[\#18181B\] {
+  background-color: #9d174d;
+}
+
+html.theme-baby-pink .hover\:bg-\[\#27272A\]:hover {
+  background-color: #83123f;
+}
+
+html.theme-baby-pink .border-\[\#18181B\] {
+  border-color: #9d174d;
+}
+
+html.theme-baby-pink .border-black\/\[0\.04\],
+html.theme-baby-pink .border-black\/\[0\.045\],
+html.theme-baby-pink .border-black\/\[0\.05\],
+html.theme-baby-pink .border-black\/\[0\.06\],
+html.theme-baby-pink .border-black\/\[0\.07\],
+html.theme-baby-pink .border-black\/\[0\.08\],
+html.theme-baby-pink .border-black\/\[0\.1\],
+html.theme-baby-pink .border-black\/\[0\.12\] {
+  border-color: rgba(157, 23, 77, 0.18);
+}
+
+html.theme-baby-pink .divide-black\/\[0\.045\] > :not(:last-child),
+html.theme-baby-pink .divide-black\/\[0\.05\] > :not(:last-child),
+html.theme-baby-pink .divide-black\/\[0\.06\] > :not(:last-child) {
+  border-color: rgba(157, 23, 77, 0.14);
+}
+
+html.theme-baby-pink .text-\[\#18181B\] {
+  color: #361020;
+}
+
+html.theme-baby-pink .text-\[\#52525B\] {
+  color: #5c223b;
+}
+
+html.theme-baby-pink .text-\[\#71717A\],
+html.theme-baby-pink .text-\[\#8A8A93\] {
+  color: #7c3554;
+}
+
+html.theme-baby-pink .text-\[\#5B5BF0\] {
+  color: #9d174d;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.bg-profile-grid {
+  background-size: 36px 36px;
+  background-image:
+    linear-gradient(to right, rgba(24, 24, 27, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 24, 27, 0.032) 1px, transparent 1px);
+}
+
+.dark .bg-profile-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+
+/* Login Hero Typography & Animations */
+.font-editorial {
+  font-family: 'Instrument Serif', Georgia, serif;
+}
+
+.font-grotesk {
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@keyframes heroReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes heroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroZoom {
+  0% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.hero-anim {
+  opacity: 0;
+  animation-fill-mode: forwards;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-reveal {
+  animation-name: heroReveal;
+  animation-duration: 1.35s;
+}
+
+.hero-fade {
+  animation-name: heroFadeUp;
+  animation-duration: 1.2s;
+}
+
+.hero-zoom {
+  animation: heroZoom 2.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes introLogoEntrance {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateY(8px);
+    filter: blur(14px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.02) translateY(0);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes introLogoSheen {
+  0% {
+    transform: translateX(-160%) skewX(-24deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translateX(250%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes introHaloPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  55% {
+    opacity: 0.7;
+    transform: scale(1.16);
+  }
+  100% {
+    opacity: 0.42;
+    transform: scale(1.02);
+  }
+}
+
+.intro-logo-entrance {
+  animation: introLogoEntrance 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.intro-logo-sheen {
+  animation: introLogoSheen 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards;
+  opacity: 0;
+}
+
+.intro-halo-pulse {
+  animation: introHaloPulse 1.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-anim,
+  .hero-zoom,
+  .intro-logo-entrance,
+  .intro-logo-sheen,
+  .intro-halo-pulse {
+    animation: none;
+    opacity: 1;
+  }
+}
