@@ -810,7 +810,7 @@ export default function App() {
         onSelectSharedNotification={handleSelectSharedNotification}
       />
 
-      <main className="flex-1 w-full max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-7 py-5 sm:py-8 lg:py-10 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <main className="flex-1 w-full px-3 sm:px-4 lg:px-5 py-5 sm:py-7 lg:py-8 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         {resourceLabOpen ? (
           openedLabModuleId ? (
             <ResourceLabDetailPage

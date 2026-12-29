@@ -172,7 +172,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 w-full os-glass-bar border-b border-black/[0.07] dark:border-white/[0.1] transition-colors">
-      <div className="max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-7 h-14 sm:h-[68px] flex items-center justify-between gap-2 sm:gap-4">
+      <div className="w-full px-3 sm:px-4 lg:px-5 h-14 sm:h-[68px] flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Brand + Inline Tabs */}
         <div className="flex items-center gap-4 md:gap-5 lg:gap-8 h-full min-w-0">
           <button
