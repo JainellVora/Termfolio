@@ -10,30 +10,22 @@ import {
   TodoItem,
 } from '../types/academic';
 import { INITIAL_RESOURCE_LAB_MODULES } from './resourceLabData';
+import { buildTimetableCalendarEvents } from './timetableData';
 import { addDaysToIso, getIndianDateTimeInfo, toIsoDate } from '../utils/calendarUtils';
 
 export const TODAY_ISO = getIndianDateTimeInfo().isoDate;
 
-export const PROFILES: ProfileMeta[] = [
-  {
-    id: 'cm-2',
-    badge: 'C2',
-    chipBadge: '2',
-    name: 'CM-2',
-    department: 'Computer Engineering',
-    semester: 'Semester 4',
-    accent: 'indigo',
-  },
-  {
-    id: 'cm-3',
-    badge: 'C3',
-    chipBadge: '3',
-    name: 'CM-3',
-    department: 'Computer Engineering',
-    semester: 'Semester 4',
-    accent: 'emerald',
-  },
-];
+export const ACTIVE_PROFILE: ProfileMeta = {
+  id: 'cm-3',
+  badge: 'S3',
+  chipBadge: '3',
+  name: 'SYCM3',
+  department: 'Computer Engineering',
+  semester: 'Semester 4',
+  accent: 'emerald',
+};
+
+export const PROFILES: ProfileMeta[] = [ACTIVE_PROFILE];
 
 export const INITIAL_QUICK_ACCESS: QuickAccessLink[] = [
   {
@@ -2678,13 +2670,10 @@ export const INITIAL_SUBJECTS: Subject[] = [
   },
 ];
 
-export const INITIAL_SUBJECT_EVENTS_CM2: SubjectScheduleEvent[] = [];
+export const INITIAL_SUBJECT_EVENTS_SYCM3: SubjectScheduleEvent[] =
+  buildTimetableCalendarEvents();
 
-export const INITIAL_SUBJECT_EVENTS_CM3: SubjectScheduleEvent[] = [];
-
-export const INITIAL_TODOS_CM2: TodoItem[] = [];
-
-export const INITIAL_TODOS_CM3: TodoItem[] = [];
+export const INITIAL_TODOS_SYCM3: TodoItem[] = [];
 
 function cloneLabModules(modules: ResourceLabModule[]): ResourceLabModule[] {
   return modules.map((m) => ({
@@ -2804,9 +2793,16 @@ function cloneWorkspace(
   };
 }
 
+export function createInitialWorkspace(): ProfileWorkspaceState {
+  return cloneWorkspace(
+    INITIAL_SUBJECTS,
+    INITIAL_SUBJECT_EVENTS_SYCM3,
+    INITIAL_TODOS_SYCM3
+  );
+}
+
 export function createInitialWorkspaces(): Record<ProfileId, ProfileWorkspaceState> {
   return {
-    'cm-2': cloneWorkspace(INITIAL_SUBJECTS, INITIAL_SUBJECT_EVENTS_CM2, INITIAL_TODOS_CM2),
-    'cm-3': cloneWorkspace(INITIAL_SUBJECTS, INITIAL_SUBJECT_EVENTS_CM3, INITIAL_TODOS_CM3),
+    'cm-3': createInitialWorkspace(),
   };
 }

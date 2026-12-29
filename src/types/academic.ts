@@ -1,4 +1,4 @@
-export type ProfileId = 'cm-2' | 'cm-3';
+export type ProfileId = 'cm-3';
 
 export type AppTheme = 'dark' | 'light' | 'ultramarine' | 'baby-pink';
 

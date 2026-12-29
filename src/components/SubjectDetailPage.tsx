@@ -129,7 +129,7 @@ export const SubjectDetailPage: React.FC<SubjectDetailPageProps> = ({
         deadline: ev.date,
         priority: ev.priority ?? 'medium',
         completed: Boolean(ev.completed),
-        meta: `${ev.timeSlot} · ${ev.venue}`,
+        meta: ev.venue ? `${ev.timeSlot} · ${ev.venue}` : ev.timeSlot,
         details: ev.notes,
       });
     }

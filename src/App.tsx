@@ -16,10 +16,13 @@ import {
   SubjectScheduleEvent,
   TodoItem,
 } from './types/academic';
-import { createInitialWorkspaces, PROFILES } from './data/initialData';
-import { ProfileSelector } from './components/ProfileSelector';
+import {
+  ACTIVE_PROFILE,
+  createInitialWorkspace,
+} from './data/initialData';
 import { ActiveTab, TopBar } from './components/TopBar';
 import { QuickAccessSection } from './components/QuickAccessSection';
+import { TimetablePage, TimetableSection } from './components/TimetableView';
 import { SubjectsSection } from './components/SubjectsSection';
 import { SubjectsPage } from './components/SubjectsPage';
 import { SubjectDetailPage } from './components/SubjectDetailPage';
@@ -41,20 +44,21 @@ import {
 } from './utils/calendarUtils';
 
 export default function App() {
-  // Pure in-memory session state per profile (no online database, no local storage, no Drive connection)
-  const [workspaces, setWorkspaces] = useState<Record<ProfileId, ProfileWorkspaceState>>(
-    () => createInitialWorkspaces()
+  // Pure in-memory session state for SYCM3 (no login/profile switcher, no database, no local storage)
+  const [workspace, setWorkspace] = useState<ProfileWorkspaceState>(() =>
+    createInitialWorkspace()
   );
-  // Pure in-memory Shared Resource Lab materials visible across both CM-2 and CM-3 (keyed by moduleId)
+  // Pure in-memory Shared Resource Lab materials (keyed by moduleId)
   const [sharedLabMaterials, setSharedLabMaterials] = useState<
     Record<string, LabMaterialItem[]>
   >({});
-  const [activeProfileId, setActiveProfileId] = useState<ProfileId | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
 
   // Subject detail navigation
   const [openedSubjectId, setOpenedSubjectId] = useState<string | null>(null);
-  const [subjectReturnTab, setSubjectReturnTab] = useState<'dashboard' | 'subjects'>('dashboard');
+  const [subjectReturnTab, setSubjectReturnTab] = useState<
+    'dashboard' | 'subjects' | 'timetable'
+  >('dashboard');
 
   // Independent Resource Lab navigation (completely unlinked from Subjects)
   const [resourceLabOpen, setResourceLabOpen] = useState(false);
@@ -69,23 +73,14 @@ export default function App() {
     getIndianDateTimeInfo()
   );
 
-  // Independent theme state per profile: CM-2 defaults to Dark; CM-3 defaults to Baby Pink
-  const [profileThemes, setProfileThemes] = useState<Record<ProfileId, AppTheme>>({
-    'cm-2': 'dark',
-    'cm-3': 'baby-pink',
-  });
-  const [selectorTheme, setSelectorTheme] = useState<'light' | 'dark'>('light');
-  const [hasPlayedIntro, setHasPlayedIntro] = useState(false);
+  // Theme state for SYCM3 (defaults to Baby Pink)
+  const [activeTheme, setActiveTheme] = useState<AppTheme>('baby-pink');
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<SelectedTaskTarget | null>(null);
   const [slotCreate, setSlotCreate] = useState<{
     date: string;
     layer: CalendarLayer;
   } | null>(null);
-
-  const activeTheme: AppTheme = activeProfileId
-    ? profileThemes[activeProfileId]
-    : selectorTheme;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -103,36 +98,14 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const handleToggleSelectorTheme = () => {
-    setSelectorTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
-  };
-
-  const currentProfileId: ProfileId = activeProfileId ?? 'cm-2';
-  const availableThemes: AppTheme[] =
-    currentProfileId === 'cm-2'
-      ? ['dark', 'light', 'ultramarine']
-      : ['baby-pink', 'dark', 'light'];
-
-  const handleSelectProfileTheme = (nextTheme: AppTheme) => {
-    if (!activeProfileId) return;
-    setProfileThemes((prev) => ({
-      ...prev,
-      [activeProfileId]: nextTheme,
-    }));
-  };
-  const workspace = workspaces[currentProfileId];
-  const activeProfileMeta =
-    PROFILES.find((p) => p.id === currentProfileId) ?? PROFILES[0];
+  const currentProfileId: ProfileId = ACTIVE_PROFILE.id;
+  const availableThemes: AppTheme[] = ['baby-pink', 'dark', 'light'];
+  const activeProfileMeta = ACTIVE_PROFILE;
 
   const updateCurrentWorkspace = (
     updater: (prev: ProfileWorkspaceState) => ProfileWorkspaceState
   ) => {
-    if (!activeProfileId) return;
-    const targetProfileId = activeProfileId;
-    setWorkspaces((all) => ({
-      ...all,
-      [targetProfileId]: updater(all[targetProfileId]),
-    }));
+    setWorkspace((prev) => updater(prev));
   };
 
   // Unified Main Calendar projection: combines all 10 Subject schedules + dynamic To-Do items
@@ -151,7 +124,7 @@ export default function App() {
         layerFullName: subj?.name ?? 'Subject',
         title: ev.title,
         date: ev.date,
-        timeOrMeta: `${ev.timeSlot} · ${ev.venue}`,
+        timeOrMeta: ev.venue ? `${ev.timeSlot} · ${ev.venue}` : ev.timeSlot,
         details: ev.notes,
         priority: ev.priority ?? 'medium',
         completed: Boolean(ev.completed),
@@ -250,19 +223,6 @@ export default function App() {
   }, [sharedLabMaterials, workspace.resourceLabModules]);
 
   // Navigation handlers
-  const handleSelectProfile = (profileId: ProfileId) => {
-    setActiveProfileId(profileId);
-    setActiveTab('dashboard');
-    setOpenedSubjectId(null);
-    setResourceLabOpen(false);
-    setOpenedLabModuleId(null);
-    setPendingLabMaterialTarget(null);
-    setAddModalOpen(false);
-    setSelectedTask(null);
-    setSlotCreate(null);
-    window.scrollTo({ top: 0 });
-  };
-
   const handleSelectTab = (tab: ActiveTab) => {
     setActiveTab(tab);
     setOpenedSubjectId(null);
@@ -271,8 +231,17 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleOpenSubject = (subjectId: string, fromTab?: 'dashboard' | 'subjects') => {
-    setSubjectReturnTab(fromTab ?? (activeTab === 'subjects' ? 'subjects' : 'dashboard'));
+  const handleOpenSubject = (
+    subjectId: string,
+    fromTab?: 'dashboard' | 'subjects' | 'timetable'
+  ) => {
+    const fallbackTab: 'dashboard' | 'subjects' | 'timetable' =
+      activeTab === 'subjects'
+        ? 'subjects'
+        : activeTab === 'timetable'
+          ? 'timetable'
+          : 'dashboard';
+    setSubjectReturnTab(fromTab ?? fallbackTab);
     setOpenedSubjectId(subjectId);
     setResourceLabOpen(false);
     setOpenedLabModuleId(null);
@@ -823,52 +792,25 @@ export default function App() {
     }));
   };
 
-  // Profile Chooser Screen (Initial Entry)
-  if (!activeProfileId) {
-    return (
-      <ProfileSelector
-        theme={selectorTheme}
-        playIntro={!hasPlayedIntro}
-        onIntroComplete={() => setHasPlayedIntro(true)}
-        onToggleTheme={handleToggleSelectorTheme}
-        onSelectProfile={handleSelectProfile}
-      />
-    );
-  }
-
   return (
     <div className="min-h-[100dvh] w-full overflow-x-clip workspace-canvas text-[#18181B] dark:text-[#F4F4F5] flex flex-col transition-colors">
       <TopBar
         todayIso={indianNow.isoDate}
         activeTab={activeTab}
         activeProfile={activeProfileMeta}
-        theme={profileThemes[currentProfileId]}
+        theme={activeTheme}
         availableThemes={availableThemes}
         subjects={workspace.subjects}
         upcomingEvents={upcomingEvents}
         sharedNotifications={sharedNotifications}
-        onSelectTheme={handleSelectProfileTheme}
+        onSelectTheme={setActiveTheme}
         onSelectTab={handleSelectTab}
         onOpenSubject={(id) => handleOpenSubject(id)}
         onSelectCalendarEvent={handleSelectCalendarEvent}
         onSelectSharedNotification={handleSelectSharedNotification}
-        onSwitchProfile={handleSelectProfile}
-        onOpenProfileChooser={() => {
-          setActiveProfileId(null);
-          setOpenedSubjectId(null);
-          setResourceLabOpen(false);
-          setOpenedLabModuleId(null);
-          setPendingLabMaterialTarget(null);
-          setAddModalOpen(false);
-          setSelectedTask(null);
-          setSlotCreate(null);
-        }}
       />
 
-      <main
-        key={currentProfileId}
-        className="flex-1 w-full max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-7 py-5 sm:py-8 lg:py-10 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
-      >
+      <main className="flex-1 w-full max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-7 py-5 sm:py-8 lg:py-10 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         {resourceLabOpen ? (
           openedLabModuleId ? (
             <ResourceLabDetailPage
@@ -908,7 +850,9 @@ export default function App() {
             backLabel={
               subjectReturnTab === 'subjects'
                 ? 'Back to Subjects'
-                : 'Back to Dashboard'
+                : subjectReturnTab === 'timetable'
+                  ? 'Back to Timetable'
+                  : 'Back to Dashboard'
             }
             onSelectSubject={setOpenedSubjectId}
             onBack={() => {
@@ -959,14 +903,22 @@ export default function App() {
               onUpdateLinkUrl={handleUpdateQuickLink}
             />
 
-            {/* Section 2: My Subjects (responsive multi-column grid) */}
+            {/* Section 2: Weekly Timetable */}
+            <TimetableSection
+              todayIso={indianNow.isoDate}
+              subjects={workspace.subjects}
+              onOpenSubject={(id) => handleOpenSubject(id, 'dashboard')}
+              onViewFullTimetable={() => handleSelectTab('timetable')}
+            />
+
+            {/* Section 3: My Subjects (responsive multi-column grid) */}
             <SubjectsSection
               subjects={workspace.subjects}
               onOpenSubject={(id) => handleOpenSubject(id, 'dashboard')}
               onViewAllSubjects={() => handleSelectTab('subjects')}
             />
 
-            {/* Section 3: Main Calendar + Coming Up Sidebar */}
+            {/* Section 4: Main Calendar + Coming Up Sidebar */}
             <MainCalendarSection
               todayIso={indianNow.isoDate}
               subjects={workspace.subjects}
@@ -982,6 +934,12 @@ export default function App() {
             subjects={workspace.subjects}
             onOpenSubject={(id) => handleOpenSubject(id, 'subjects')}
             onAddSubject={handleAddSubject}
+          />
+        ) : activeTab === 'timetable' ? (
+          <TimetablePage
+            todayIso={indianNow.isoDate}
+            subjects={workspace.subjects}
+            onOpenSubject={(id) => handleOpenSubject(id, 'timetable')}
           />
         ) : activeTab === 'calendar' ? (
           <div className="space-y-6 sm:space-y-8">

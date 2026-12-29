@@ -404,7 +404,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
       date: evDate,
       priority: evPriority,
       timeSlot: evTime.trim() || '09:30 – 11:00',
-      venue: evVenue.trim() || 'Campus Hall',
+      venue: evVenue.trim(),
       notes: evNotes.trim(),
     });
     setEditing(false);
@@ -582,7 +582,11 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
           </form>
         ) : (
           <div className="p-4 sm:p-6 space-y-5 overflow-y-auto">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-[#F7F7F9] dark:bg-[#111116]">
+            <div
+              className={`grid grid-cols-1 ${
+                ev.venue ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
+              } gap-3 p-4 rounded-xl bg-[#F7F7F9] dark:bg-[#111116]`}
+            >
               <div className="flex items-start gap-2">
                 <CalendarIcon
                   className="w-4 h-4 text-[#71717A] dark:text-[#A1A1AA] mt-0.5 shrink-0"
@@ -611,20 +615,22 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                   </span>
                 </div>
               </div>
-              <div className="flex items-start gap-2">
-                <MapPin
-                  className="w-4 h-4 text-[#71717A] dark:text-[#A1A1AA] mt-0.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <div>
-                  <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] block">
-                    Venue
-                  </span>
-                  <span className="text-[13px] font-medium text-[#18181B] dark:text-[#F4F4F5]">
-                    {ev.venue}
-                  </span>
+              {ev.venue && (
+                <div className="flex items-start gap-2">
+                  <MapPin
+                    className="w-4 h-4 text-[#71717A] dark:text-[#A1A1AA] mt-0.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] block">
+                      Venue
+                    </span>
+                    <span className="text-[13px] font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                      {ev.venue}
+                    </span>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#F7F7F9] dark:bg-[#111116]">

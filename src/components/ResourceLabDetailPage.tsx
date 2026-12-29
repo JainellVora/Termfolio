@@ -434,8 +434,8 @@ export const ResourceLabDetailPage: React.FC<ResourceLabDetailPageProps> = ({
             </h2>
             <p className="text-[13px] text-[#71717A] dark:text-[#A1A1AA] mt-0.5">
               {materialScope === 'local'
-                ? `Local materials are private to ${activeProfileName} only.`
-                : 'Shared materials appear across both CM-2 and CM-3 profiles.'}
+                ? `Local materials are private to ${activeProfileName}.`
+                : 'Shared materials appear in Notifications for quick access.'}
             </p>
           </div>
 
@@ -558,7 +558,7 @@ export const ResourceLabDetailPage: React.FC<ResourceLabDetailPageProps> = ({
                         : 'text-[#71717A] dark:text-[#A1A1AA]'
                     }`}
                   >
-                    Shared (CM-2 & CM-3)
+                    Shared
                   </button>
                 </div>
               </div>
@@ -1243,7 +1243,7 @@ export const ResourceLabDetailPage: React.FC<ResourceLabDetailPageProps> = ({
                 <p className="text-[11.5px] sm:text-[12px] font-mono tabular-nums text-[#71717A] dark:text-[#A1A1AA] truncate">
                   {lab.shortLabel} ·{' '}
                   {activeMaterial.scope === 'shared'
-                    ? 'Shared (CM-2 & CM-3)'
+                    ? 'Shared'
                     : `Local (${activeProfileName})`}{' '}
                   · {activeMaterial.unitLabel}
                 </p>

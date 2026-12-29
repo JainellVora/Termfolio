@@ -5,11 +5,11 @@ import {
   Calendar as CalendarIcon,
   Check,
   CheckSquare,
+  Clock,
   Code2,
   FileText,
   FileUp,
   LayoutGrid,
-  LogOut,
   Moon,
   Palette,
   Search,
@@ -20,17 +20,15 @@ import {
 import {
   AppTheme,
   MainCalendarEvent,
-  ProfileId,
   ProfileMeta,
   SharedUploadNotification,
   Subject,
 } from '../types/academic';
-import { PROFILES } from '../data/initialData';
 import { formatShortDate, getLayerStyle } from '../utils/calendarUtils';
 import { SubjectIcon } from './SubjectIcon';
 import { BrandMark } from './BrandMark';
 
-export type ActiveTab = 'dashboard' | 'subjects' | 'calendar' | 'tasks';
+export type ActiveTab = 'dashboard' | 'subjects' | 'timetable' | 'calendar' | 'tasks';
 
 const THEME_META: Record<
   AppTheme,
@@ -72,8 +70,6 @@ interface TopBarProps {
   onOpenSubject: (subjectId: string) => void;
   onSelectCalendarEvent: (ev: MainCalendarEvent) => void;
   onSelectSharedNotification: (notif: SharedUploadNotification) => void;
-  onSwitchProfile: (profileId: ProfileId) => void;
-  onOpenProfileChooser: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -90,15 +86,12 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenSubject,
   onSelectCalendarEvent,
   onSelectSharedNotification,
-  onSwitchProfile,
-  onOpenProfileChooser,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
@@ -106,7 +99,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   const mobileSearchRef = useRef<HTMLDivElement>(null);
   const themeRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
-  const profileRef = useRef<HTMLDivElement>(null);
 
   // Cmd/Ctrl + K focuses the subject search box
   useEffect(() => {
@@ -124,7 +116,6 @@ export const TopBar: React.FC<TopBarProps> = ({
         setMobileSearchOpen(false);
         setThemeMenuOpen(false);
         setNotifOpen(false);
-        setProfileMenuOpen(false);
         searchInputRef.current?.blur();
       }
     };
@@ -147,9 +138,6 @@ export const TopBar: React.FC<TopBarProps> = ({
       }
       if (notifRef.current && !notifRef.current.contains(target)) {
         setNotifOpen(false);
-      }
-      if (profileRef.current && !profileRef.current.contains(target)) {
-        setProfileMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', onPointerDown);
@@ -174,6 +162,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   }> = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
     { id: 'subjects', label: 'Subjects', icon: BookOpen },
+    { id: 'timetable', label: 'Timetable', icon: Clock },
     { id: 'calendar', label: 'Calendar', icon: CalendarIcon },
     { id: 'tasks', label: 'Tasks', icon: CheckSquare },
   ];
@@ -223,7 +212,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           </nav>
         </div>
 
-        {/* Right: Search + Theme Toggle + Notifications + Profile Pill */}
+        {/* Right: Search + Theme Toggle + Notifications */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {/* Mobile Search Trigger (< sm) */}
           <div ref={mobileSearchRef} className="sm:hidden">
@@ -239,7 +228,6 @@ export const TopBar: React.FC<TopBarProps> = ({
                 });
                 setThemeMenuOpen(false);
                 setNotifOpen(false);
-                setProfileMenuOpen(false);
               }}
               className="w-9 h-9 rounded-xl inline-flex items-center justify-center text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:bg-[#F4F4F6] dark:hover:bg-[#1C1C23] transition-colors cursor-pointer"
               aria-label="Search subjects"
@@ -390,7 +378,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             )}
           </div>
 
-          {/* Per-Profile Theme Selector */}
+          {/* Theme Selector */}
           <div ref={themeRef} className="relative">
             <button
               type="button"
@@ -398,7 +386,6 @@ export const TopBar: React.FC<TopBarProps> = ({
                 setThemeMenuOpen((v) => !v);
                 setMobileSearchOpen(false);
                 setNotifOpen(false);
-                setProfileMenuOpen(false);
               }}
               className="h-9 px-2 sm:px-2.5 rounded-xl inline-flex items-center justify-center gap-1.5 text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:bg-[#F4F4F6] dark:hover:bg-[#1C1C23] transition-colors cursor-pointer"
               aria-label={`Change theme (${THEME_META[theme].label})`}
@@ -421,7 +408,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             {themeMenuOpen && (
               <div className="fixed right-3 top-[62px] sm:absolute sm:right-0 sm:top-full sm:mt-2 w-52 max-w-[calc(100vw-1.5rem)] rounded-3xl os-glass-card border shadow-[0_18px_48px_rgba(0,0,0,0.18)] overflow-hidden z-50 p-1.5">
                 <p className="px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
-                  {activeProfile.name} Theme
+                  Theme
                 </p>
                 {availableThemes.map((option) => {
                   const meta = THEME_META[option];
@@ -462,7 +449,6 @@ export const TopBar: React.FC<TopBarProps> = ({
                 setNotifOpen((v) => !v);
                 setMobileSearchOpen(false);
                 setThemeMenuOpen(false);
-                setProfileMenuOpen(false);
               }}
               className="relative w-9 h-9 rounded-xl inline-flex items-center justify-center text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:bg-[#F4F4F6] dark:hover:bg-[#1C1C23] transition-colors cursor-pointer"
               aria-label="Notifications"
@@ -543,8 +529,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                                     {item.title}
                                   </p>
                                   <p className="text-[11.5px] text-[#71717A] dark:text-[#A1A1AA] mt-0.5 truncate">
-                                    {typeLabel} · {item.moduleShortLabel}
-                                    {item.uploadedBy ? ` · by ${item.uploadedBy.toUpperCase()}` : ''} · {formatShortDate(item.date)}
+                                    {typeLabel} · {item.moduleShortLabel} · by {activeProfile.name} · {formatShortDate(item.date)}
                                   </p>
                                 </div>
                               </button>
@@ -606,93 +591,13 @@ export const TopBar: React.FC<TopBarProps> = ({
               </div>
             )}
           </div>
-
-          {/* Profile Switcher Pill */}
-          <div ref={profileRef} className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setProfileMenuOpen((v) => !v);
-                setMobileSearchOpen(false);
-                setThemeMenuOpen(false);
-                setNotifOpen(false);
-              }}
-              className="inline-flex items-center gap-1.5 sm:gap-2 pl-1 pr-2.5 sm:pl-1.5 sm:pr-3 py-1 rounded-full bg-[#F4F4F6] dark:bg-[#1C1C23] hover:bg-[#EAEAEF] dark:hover:bg-[#262630] border border-black/[0.05] dark:border-white/[0.08] transition-colors cursor-pointer"
-              aria-label={`Active profile ${activeProfile.name}. Click to switch profile`}
-            >
-              <span
-                className={`w-7 h-7 rounded-full text-white text-[13px] font-bold leading-none flex items-center justify-center shrink-0 ${
-                  activeProfile.accent === 'indigo' ? 'bg-[#5B5BF0]' : 'bg-[#10B981]'
-                }`}
-              >
-                {activeProfile.chipBadge}
-              </span>
-              <span className="text-[12.5px] sm:text-[13px] font-semibold text-[#18181B] dark:text-[#F4F4F5] whitespace-nowrap">
-                {activeProfile.name}
-              </span>
-            </button>
-
-            {profileMenuOpen && (
-              <div className="fixed right-3 top-[62px] sm:absolute sm:right-0 sm:top-full sm:mt-2 w-56 max-w-[calc(100vw-1.5rem)] rounded-3xl os-glass-card border shadow-[0_18px_48px_rgba(0,0,0,0.18)] overflow-hidden z-50 p-1.5">
-                <p className="px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
-                  Switch Profile
-                </p>
-                {PROFILES.map((p) => {
-                  const isCurrent = p.id === activeProfile.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => {
-                        onSwitchProfile(p.id);
-                        setProfileMenuOpen(false);
-                      }}
-                      className={`w-full px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-left text-[13px] transition-colors cursor-pointer ${
-                        isCurrent
-                          ? 'bg-[#F4F4F6] dark:bg-[#252530] font-semibold text-[#18181B] dark:text-[#F4F4F5]'
-                          : 'text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#F7F7F9] dark:hover:bg-[#202028]'
-                      }`}
-                    >
-                      <span className="inline-flex items-center gap-2.5">
-                        <span
-                          className={`w-6 h-6 rounded-full text-white text-[11.5px] font-bold leading-none flex items-center justify-center ${
-                            p.accent === 'indigo' ? 'bg-[#5B5BF0]' : 'bg-[#10B981]'
-                          }`}
-                        >
-                          {p.chipBadge}
-                        </span>
-                        <span>{p.name}</span>
-                      </span>
-                      {isCurrent && (
-                        <span className="text-[11px] text-[#5B5BF0] dark:text-indigo-400">
-                          Active
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-                <div className="my-1 border-t border-black/[0.06] dark:border-white/[0.08]" />
-                <button
-                  type="button"
-                  onClick={() => {
-                    onOpenProfileChooser();
-                    setProfileMenuOpen(false);
-                  }}
-                  className="w-full px-3 py-2 rounded-xl flex items-center gap-2 text-[13px] text-[#71717A] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:bg-[#F7F7F9] dark:hover:bg-[#202028] transition-colors cursor-pointer"
-                >
-                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>All Profiles Screen</span>
-                </button>
-              </div>
-            )}
-          </div>
         </div>
       </div>
 
       {/* Mobile Navigation Strip (kept compact so aggregate sticky height stays <= 15% on mobile) */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden grid grid-cols-4 border-t border-black/[0.05] dark:border-white/[0.06] px-1 bg-white/90 dark:bg-[#111116]/90"
+        className="md:hidden grid grid-cols-5 border-t border-black/[0.05] dark:border-white/[0.06] px-1 bg-white/90 dark:bg-[#111116]/90"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -702,16 +607,16 @@ export const TopBar: React.FC<TopBarProps> = ({
               key={item.id}
               type="button"
               onClick={() => onSelectTab(item.id)}
-              className={`relative h-10 px-1 inline-flex items-center justify-center gap-1 sm:gap-1.5 text-[11.5px] sm:text-[12.5px] whitespace-nowrap cursor-pointer transition-colors ${
+              className={`relative h-12 sm:h-10 px-0.5 sm:px-1 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-[12.5px] whitespace-nowrap cursor-pointer transition-colors ${
                 isActive
                   ? 'font-semibold text-[#18181B] dark:text-[#F4F4F5]'
                   : 'font-medium text-[#71717A] dark:text-[#A1A1AA]'
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">{item.label}</span>
+              <span className="truncate max-w-full">{item.label}</span>
               {isActive && (
-                <span className="absolute bottom-0 left-2.5 right-2.5 h-[2px] bg-[#18181B] dark:bg-[#F4F4F5] rounded-full" />
+                <span className="absolute bottom-0 left-2 right-2 h-[2px] bg-[#18181B] dark:bg-[#F4F4F5] rounded-full" />
               )}
             </button>
           );
